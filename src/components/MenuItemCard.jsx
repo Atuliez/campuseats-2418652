@@ -1,20 +1,18 @@
-function MenuItemCard() {
-  const item = {
-    name: "Mi Tarik Tertarik Sungguh Menarik",
-    decription: "Noodles, Dumplings, Chilli Oil, Chicken Slices, Spring Onion",
-    price: 5.5,
-    available: true,
-  };
-
+function MenuItemCard({ item, onAdd }) {
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">
         {item.name.charAt(0)}
       </div>
+      <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
-      <p classNaem="price">RM {item.price.toFixed(2)}</p>
-      <button className="btn" disabled={!item.available}>
+      <p className="price">RM {item.price.toFixed(2)}</p>
+      <button
+        className="btn"
+        disabled={!item.available}
+        onClick={() => onAdd(item)}
+      >
         {item.available ? "Add to Cart" : "Sold Out"}
       </button>
     </article>
