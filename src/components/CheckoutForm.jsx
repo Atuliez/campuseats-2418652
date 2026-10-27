@@ -9,12 +9,15 @@ const MAHALLAHS = [
   "Hafsa",
   "Uthman",
   "Zubair",
+  "Adawiyah",
 ];
 
 function validate(values) {
   const errors = {};
+
   if (values.name.trim().length < 3)
     errors.name = "Enter your name (at least 3 characters).";
+
   if (!values.mahallah) errors.mahallah = "Please select your mahallah.";
   // TODO: pickupTime must be between '07:00' and '22:00' (strings compare fine)
   return errors;
@@ -25,17 +28,24 @@ function CheckoutForm({ onPlaceOrder }) {
     mahallah: "",
     pickupTime: "",
   });
+
   const [errors, setErrors] = useState({});
+
   // One handler for every input: the input's name matches a key in values.
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
   }
+
   function handleSubmit(event) {
     event.preventDefault(); // stop the page reloading
+
     const found = validate(values);
     setErrors(found);
     // TODO: if found has no keys, call onPlaceOrder(values)
+    if (keys(found).length === 0) {
+      onPlaceOrder(values);
+    }
   }
   return (
     <form className="card form" onSubmit={handleSubmit} noValidate>
@@ -62,8 +72,17 @@ function CheckoutForm({ onPlaceOrder }) {
           </option>
         ))}
       </select>
-      {/* TODO: show errors.mahallah */}
-      {/* TODO: label + <input type="time" name="pickupTime" ...> + its error */}
+      {errors.mahallah && <p className="field-error">{errors.mahallah}</p>}
+
+      <label htmlFor="pickupTime">Pickup Time</label>
+      <input
+        id="pickupTime"
+        type="time"
+        name="pickupTime"
+        value={values.pickupTime}
+        onChange={handleChange}
+      ></input>
+      {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
       <button type="submit" className="btn">
         Place order
       </button>
