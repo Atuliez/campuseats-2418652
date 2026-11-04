@@ -1,150 +1,112 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header.jsx";
 import VendorCard from "./components/VendorCard.jsx";
-import MenuItemCard from "./components/MenuItemCard.jsx";
+import MenuList from "./components/MenuList.jsx";
 import Footer from "./components/Footer.jsx";
+import { Loading, ErrorMessage } from "./components/Status.jsx";
+import CartPage from "./components/CartPage.jsx";
 
-// Loading component in Status
-// Error in Status
+function App() {
+  // Fetched data: one piece of state for each situation
+  const [vendors, setVendors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0); // bump it to fetch again
+  const [cart, setCart] = useState([]);
+  const [view, setView] = useState("menu"); // 'menu' | 'cart' | 'done'
+  const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const [lastOrder, setLastOrder] = useState(null);
+  const selectedVendor = vendors.find((v) => v.id === selectedVendorId);
 
-// Display shopping cart
-function CartPage({ cart, onChangeQty, onRemove, onPlaceOrder }) {
-  // Group duplicate items and calculate their quantities
-  const groupedCart = cart.reduce((groups, item) => {
-    const key = String(item.id ?? item.name);
-    const existing = groups.find((group) => group.key === key);
-
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      groups.push({
-        key,
-        item,
-        quantity: 1,
-      });
-    }
-    return groups;
-  }, []);
-
-  const total = cart.reduce((sum, item) => sum + Number(item.price ?? 0), 0);
-
-  if (cart.length === 0) {
-    return (
-      <section>
-        <h2>Your Cart</h2>
-        <p>Your cart is empty.</p>
+  let content;
+  if (view === "cart") {
+    content = (
+      <CartPage
+        cart={cart}
+        onChangeQty={handleChangeQty}
+        onRemove={handleRemove}
+        onPlaceOrder={handlePlaceOrder}
+      />
+    );
+  } else if (view === "done") {
+    content = (
+      <section className="card">
+        <h2>Order placed</h2>
+        <p>
+          Thank you, {lastOrder.name}. Pick up at {lastOrder.pickupTime}
+          (Mahallah {lastOrder.mahallah}). Total RM {lastOrder.total.toFixed(2)}
+          .
+        </p>
+        <button className="btn" onClick={() => setView("menu")}>
+          Back to menus
+        </button>
       </section>
+    );
+  } else if (loading) {
+    content = <Loading />;
+  } else if (error) {
+    content = (
+      <ErrorMessage
+        message={error}
+        onRetry={() => setReloadKey((k) => k + 1)}
+      />
+    );
+  } else {
+    content = (
+      <>
+        <h2 className="section-title">Choose a vendor</h2>
+
+        <div className="vendor-grid">
+          {vendors.map((vendor) => (
+            <VendorCard
+              key={vendor.id}
+              vendor={vendor}
+              isSelected={vendor.id === selectedVendorId}
+              onSelect={setSelectedVendorId}
+            />
+          ))}
+        </div>
+
+        {selectedVendor && (
+          <>
+            <h2 className="section-title">Menu — {selectedVendor.name}</h2>
+
+            <MenuList items={selectedVendor.menu} onAdd={handleAddToCart} />
+          </>
+        )}
+      </>
     );
   }
 
-  return (
-    <section>
-      <h2>Your Cart</h2>
-
-      {groupedCart.map(({ key, item, quantity }) => (
-        <div key={key} className="cart-item">
-          <h3>{item.name}</h3>
-          <p>Price: RM{Number(item.price ?? 0).toFixed(2)}</p>
-
-          <button onClick={() => onChangeQty(item, -1)}>-</button>
-
-          <span> Quantity: {quantity} </span>
-
-          <button onClick={() => onChangeQty(item, 1)}>+</button>
-
-          <button onClick={() => onRemove(item)}>Remove</button>
-        </div>
-      ))}
-
-      <h3>Total: RM{total.toFixed(2)}</h3>
-
-      <button
-        onClick={() =>
-          onPlaceOrder({
-            pickupTime: "To be confirmed",
-          })
-        }
-      >
-        Place Order
-      </button>
-    </section>
-  );
-}
-
-function App() {
-  // Selected Vendors
-  const [selectedVendorId, setSelectedVendorId] = useState(vendors[0].id);
-  const selectedVendor = vendors.find((v) => v.id === selectedVendorId);
-
-  // Vendor Data
-  const [vendors, setVendors] = useState([]);
-
-  // Loading & Error
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Reload key
-  const [reloadKey, setReloadKey] = useState(0);
-
-  // Page Navigation | 'menu' | 'cart' | 'done'
-  const [view, setView] = useState("menu");
-
-  // Shopping Cart & Order
-  const [cart, setCart] = useState([]);
-  const [lastOrder, setLastOrder] = useState(null);
-
-  // Fetching venndors
+  // Runs after the first render, and again whenever reloadKey changes.
   useEffect(() => {
-    // CANCELs request
     const controller = new AbortController();
+    setLoading(true);
+    setError(null);
 
-    async function fetchVendors() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        // res : Stores server response
-        const res = await fetch("/api/vendors.json", {
-          signal: controller.signal,
-        });
-
-        // res.ok : Check HTTP response success bcus fetch does not auto throw error
+    fetch("/api/vendors.json", { signal: controller.signal })
+      .then((res) => {
         if (!res.ok) {
-          throw new Error("HTTP ${res.status}");
+          throw new Error(`HTTP ${res.status}`);
         }
-
-        // Read response body as JSON data
-        const data = await res.json();
-
+        return res.json();
+      })
+      .then((data) => {
         setVendors(data);
-
-        // Select the first vendor once data arrives
-        setSelectedVendorId(data[0]?.id ?? null);
-      } catch (err) {
-        if (err.name === "AbortError") {
-          return;
+        // Keep the vendor the user already picked; otherwise pick the first one.
+        setSelectedVendorId((current) => current ?? data[0]?.id ?? null);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setError(err.message);
         }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-        setError(err.message);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchVendors();
-
-    // Cleanip
-    return () => controller.abort();
+    return () => controller.abort(); // cleanup: cancel an old request
   }, [reloadKey]);
-
-  function handlePlaceOrder(details) {
-    const total = 0;
-    setLastOrder({ details, total, cart });
-    setCart([]);
-    setView("done");
-  }
 
   function handleAddToCart(item) {
     setCart((prev) => {
@@ -160,124 +122,39 @@ function App() {
   }
 
   function handleChangeQty(itemId, delta) {
-    // delta is +1 or -1
-    setCart(
-      (prev) =>
-        prev
-          .map((line) =>
-            line.item.id === item.id
-              ? { ...line, qty: line.qty + delta }
-              : line,
-          )
-          .filter((line) => line.qty > 0), // qty 0 means the line disappears
+    setCart((prev) =>
+      prev
+        .map((line) =>
+          line.item.id === itemId ? { ...line, qty: line.qty + delta } : line,
+        )
+        .filter((line) => line.qty > 0),
     );
   }
 
   function handleRemove(itemId) {
-    // TODO: setCart(prev => prev.filter(...)), keep lines whose item.id !== itemId
-    setCart(
-      (prev) =>
-        prev
-          .map((line) =>
-            line.item.id === item.id
-              ? { ...line, qty: line.qty - delta }
-              : line,
-          )
-          .filter((line) => line.qty > 0), // qty 0 means the line disappears
-    );
+    setCart((prev) => prev.filter((line) => line.item.id !== itemId));
   }
 
   const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
 
+  function handlePlaceOrder(details) {
+    const total = 0; // TODO: same reduce as CartPage
+    setLastOrder({ ...details, total });
+    setCart([]);
+    setView("done");
+  }
+
   return (
     <>
-      <Header cartCount={cart.length} />
-      <main className="container">
-        <section>
-          <h2 className="section-title">Choose a vendors</h2>
-          <div className="vendor-grid">
-            {vendors.map((vendor) => (
-              <VendorCard
-                key={vendor.id}
-                vendor={vendor}
-                isSelected={vendor.id === selectedVendorId}
-                onSelect={setSelectedVendorId}
-              />
-            ))}
-          </div>
-        </section>
-        <section>
-          <h2 className="section-title">Menu: {selectedVendor.name}</h2>
-          <MenuList items={selectedVendor.menu} onAdd={handleAddToCart} />
-        </section>
-      </main>
+      <Header
+        cartCount={cartCount}
+        onShowMenu={() => setView("menu")}
+        onShowCart={() => setView("cart")}
+      />
+      <main className="container">{content}</main>
       <Footer />
     </>
   );
 }
-
-// What contetn to display
-let content;
-
-if (view === "cart") {
-  content = (
-    <CartPage
-      cart={cart}
-      onChangeQty={handleChangeQty}
-      onRemove={handleRemove}
-      onPlaceOrder={handlePlaceOrder}
-    />
-  );
-} else if (view === "done") {
-  content = (
-    // TODO (B5): show pickup time and total
-    <section className="card">
-      <h2>Order placed</h2>
-      <p>
-        Thank you, {lastOrder.name}. Pick up at {lastOrder.pickupTime}
-        (Mahallah {lastOrder.mahallah}). Total RM {lastOrder.total.toFixed(2)}.
-      </p>
-      <button className="btn" onClick={() => setView("menu")}>
-        Back to menus
-      </button>
-    </section>
-  );
-} else if (loading) {
-  content = <Loading />;
-} else if (error) {
-  content = (
-    <ErrorMessage message={error} onRetry={() => setReloadKey((k) => k + 1)} />
-  );
-} else {
-  /* TODO: your Week 2 vendor cards + MenuList go here */
-  content = (
-    <>
-      {
-        (vendor = {
-          name: selectedVendor.name,
-          location: selectedVendor.location,
-          openHours: selectedVendor.openHours,
-          isOpen: selectedVendor.isOpen,
-        })
-      }
-
-      {selectedVendor && (
-        <MenuList items={selectedVendor.menu} onAdd={handleAddToCart} />
-      )}
-    </>
-  );
-}
-
-return (
-  <>
-    <Header
-      cartCount={cart.length}
-      onShowMenu={() => setView("menu")}
-      onShowCart={() => setView("cart")}
-    />
-    <main className="container">{content}</main>
-    <Footer />
-  </>
-);
 
 export default App;
