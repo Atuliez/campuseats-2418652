@@ -91,6 +91,10 @@ TODO help
 ## Week 5
 
 - Tool(s): Duck.ai
-- What I asked for: Help with TODO 3
-- What I kept, changed or rejected, and why: Kept all of it
+- What I asked for: 
++ Help with TODO 3
++ Fix my register page
+- What I kept, changed or rejected, and why: 
++ Added all of it
++ Fixed it
 - One thing the AI got wrong and how I fixed it: -
