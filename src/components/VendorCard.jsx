@@ -1,4 +1,13 @@
+import { Link } from "react-router";
+
 function VendorCard({ vendor, isSelected, onSelect }) {
+  // const vendor = {
+  //   name: "Cafe Mahallah A_Tool",
+  //   location: "Mahallah A_Tool, Block F",
+  //   openHours: "8:00 AM - 9:00 PM",
+  //   isOpen: true,
+  // };
+
   return (
     <button
       type="button"
@@ -9,12 +18,13 @@ function VendorCard({ vendor, isSelected, onSelect }) {
         {vendor.name.charAt(0)}
       </div>
       <div>
-        <h3>{vendor.name}</h3>
+        <Link to={`/vendor/${vendor.id}`}>
+          <h2>{vendor.name}</h2>
+        </Link>
         <p className="muted">{vendor.location}</p>
-        <p className="muted">Open: {vendor.openHours}</p>
-        <span className={vendor.isOpen ? "status open" : "status closed"}>
-          {vendor.isOpen ? "Open now" : "Closed"}
-        </span>
+          <span className={vendor.isOpen ? "status open" : "status closed"}>
+            {vendor.isOpen ? "Open now" : "Closed"}
+          </span>
       </div>
     </button>
   );

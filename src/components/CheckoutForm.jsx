@@ -12,44 +12,56 @@ const MAHALLAHS = [
   "Adawiyah",
 ];
 
+// A plain function: values in, errors object out. Empty object = valid
 function validate(values) {
   const errors = {};
-
-  if (values.name.trim().length < 3)
+  if (values.name.trim().length < 3) {
     errors.name = "Enter your name (at least 3 characters).";
+  }
 
-  if (!values.mahallah) errors.mahallah = "Please select your mahallah.";
-  // TODO: pickupTime must be between '07:00' and '22:00' (strings compare fine)
+  if (!MAHALLAHS.includes(values.mahallah)) {
+    errors.mahallah = "Select a valid Mahallah.";
+  }
+
+  if (
+    !values.pickupTime ||
+    values.pickupTime < "07:00" ||
+    values.pickupTime > "22:00"
+  ) {
+    errors.pickupTime = "Select a valid pickup time (between 07:00 and 22:00).";
+  }
+
   return errors;
 }
+
 function CheckoutForm({ onPlaceOrder }) {
   const [values, setValues] = useState({
     name: "",
     mahallah: "",
     pickupTime: "",
   });
-
   const [errors, setErrors] = useState({});
 
-  // One handler for every input: the input's name matches a key in values.
+  // One handler for every input: the input's name matches a key in values
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
   }
 
   function handleSubmit(event) {
-    event.preventDefault(); // stop the page reloading
-
+    event.preventDefault();
     const found = validate(values);
     setErrors(found);
-    // TODO: if found has no keys, call onPlaceOrder(values)
-    if (keys(found).length === 0) {
+
+    if (Object.keys(found).length === 0) {
       onPlaceOrder(values);
     }
   }
+
   return (
     <form className="card form" onSubmit={handleSubmit} noValidate>
       <h3>Checkout</h3>
+
       <label htmlFor="name">Name</label>
       <input
         id="name"
@@ -58,6 +70,7 @@ function CheckoutForm({ onPlaceOrder }) {
         onChange={handleChange}
       />
       {errors.name && <p className="field-error">{errors.name}</p>}
+
       <label htmlFor="mahallah">Mahallah</label>
       <select
         id="mahallah"
@@ -74,15 +87,18 @@ function CheckoutForm({ onPlaceOrder }) {
       </select>
       {errors.mahallah && <p className="field-error">{errors.mahallah}</p>}
 
-      <label htmlFor="pickupTime">Pickup Time</label>
+      <label htmlFor="pickupTime">Pickup time</label>
       <input
         id="pickupTime"
         type="time"
         name="pickupTime"
         value={values.pickupTime}
         onChange={handleChange}
-      ></input>
+        min="07:00"
+        max="22:00"
+      />
       {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
+
       <button type="submit" className="btn">
         Place order
       </button>

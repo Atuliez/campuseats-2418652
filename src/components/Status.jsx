@@ -1,7 +1,9 @@
+// Small components for the loading and error states of fetched data
+
 export function Loading() {
   return (
     <p className="muted" role="status">
-      Loading menus....
+      Loading menus...
     </p>
   );
 }
