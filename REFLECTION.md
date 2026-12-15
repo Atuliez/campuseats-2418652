@@ -15,3 +15,7 @@
 4. Name one benefit of splitting the UI into small components.
 
     Reusability
+
+
+# Week 5
+- I don't think feature week5 is working correctly unless I misunderstood what it wants

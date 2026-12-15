@@ -94,7 +94,9 @@ TODO help
 - What I asked for: 
 + Help with TODO 3
 + Fix my register page
++ Remember each user’s sort choice. Same sort after refresh; guests get the default. Key ce-sort-<uid>.?
 - What I kept, changed or rejected, and why: 
 + Added all of it
 + Fixed it
++ Added n re adjusted a few times it positon in code
 - One thing the AI got wrong and how I fixed it: -
