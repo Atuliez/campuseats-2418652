@@ -107,3 +107,4 @@ TODO help
 + Feature
 - What I kept, changed or rejected, and why: 
 + Most accepted
++ Unable to check features due to failure to seed
