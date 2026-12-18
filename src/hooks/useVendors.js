@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { subscribeToVendors } from "../services/vendors.js";
 
 export default function useVendors() {
   const [vendors, setVendors] = useState([]);
@@ -11,37 +12,22 @@ export default function useVendors() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
 
-    async function fetchVendors() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch("/api/vendors.json", {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Could not load vendors (HTTP ${response.status})`);
-        }
-
-        const data = await response.json();
+    const unsubscribe = subscribeToVendors(
+      (data) => {
         setVendors(data);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message);
+        setLoading(false);
+      },
+    );
 
-    fetchVendors();
-    return () => controller.abort();
+    return unsubscribe; // stop listening when the component unmounts
   }, [reloadKey]);
 
-  return { vendors, loading, error, reload };
+  return { vendors, loading, error, reload: () => setReloadKey((k) => k + 1) };
 }

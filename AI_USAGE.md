@@ -89,7 +89,6 @@ TODO help
 + Updated the code in VendorPage accordingly
 
 ## Week 5
-
 - Tool(s): Duck.ai
 - What I asked for: 
 + Help with TODO 3
@@ -100,3 +99,11 @@ TODO help
 + Fixed it
 + Added n re adjusted a few times it positon in code
 - One thing the AI got wrong and how I fixed it: -
+
+## Week 6
+- Tool(s): Duck.ai
+- What I asked for: 
++ Help with verifying and fixing TODO's 
++ Feature
+- What I kept, changed or rejected, and why: 
++ Most accepted

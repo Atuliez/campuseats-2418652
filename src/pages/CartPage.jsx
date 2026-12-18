@@ -2,25 +2,38 @@ import { useNavigate } from "react-router";
 import CartItem from "../components/CartItem.jsx";
 import CheckoutForm from "../components/CheckoutForm.jsx";
 import useCart from "../hooks/useCart.js";
+import { useState } from "react";
+import { useAuth } from "../hooks/useAuth.js";
+import { placeOrders } from "../services/orders.js";
 
 function CartPage({}) {
   const navigate = useNavigate();
-  const { cart, total, changeQty, removeFromCart, placeOrder } = useCart();
+  const { cart, total, changeQty, removeFromCart, clearCart } = useCart();
+  const { user } = useAuth();
+  const [error, setError] = useState("");
 
   if (cart.length === 0) {
     return (
-
-        <p className="muted">
-          Your cart is empty. Pick something from the menu first.
-        </p>
-
+      <p className="muted">
+        Your cart is empty. Pick something from the menu first.
+      </p>
     );
   }
 
-  function handlePlaceOrder(details) {
-    placeOrder(details);
-    navigate("/orders");
+  async function handlePlaceOrder(details) {
+    setError("");
+    try {
+      // TODO 4: await placeOrders(user, cart, details), then clearCart(), then navigate("/orders");
+      await placeOrders(user, cart, details);
+      clearCart();
+      navigate("/orders");
+    } catch (err) {
+      setError(`Could not place the order: ${err.message}`);
+    }
   }
+
+  // in the JSX: show {error && <p className="field-error" role="alert">{error}</p>}
+  // and prefill the name: <CheckoutForm defaultName={user?.displayName ?? ''} onPlaceOrder={handlePlaceOrder} />
 
   return (
     <section className="cart-page">
@@ -28,6 +41,11 @@ function CartPage({}) {
 
       <div className="cart-layout">
         <div className="card">
+          {error && (
+            <p className="field-error" role="alert">
+              {error}
+            </p>
+          )}
           <ul className="cart-list">
             {cart.map((line) => (
               <CartItem
@@ -41,7 +59,10 @@ function CartPage({}) {
           <p className="cart-total">Total: RM {total.toFixed(2)}</p>
         </div>
 
-        <CheckoutForm onPlaceOrder={handlePlaceOrder} />
+        <CheckoutForm
+          defaultName={user?.displayName ?? ""}
+          onPlaceOrder={handlePlaceOrder}
+        />
       </div>
     </section>
   );
