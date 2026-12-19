@@ -1,19 +1,44 @@
-import { useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import MenuItemCard from "./MenuItemCard.jsx";
 import useCart from "../hooks/useCart";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { auth, db } from "../firebase.js"; // adjust this path
 import { toggleFavourite } from "../features.js";
 
 function MenuList({ items }) {
   const [sortBy, setSortBy] = useState("popularity");
   const { addToCart } = useCart();
+  const [favourites, setFavourites] = useState([]);
+  const user = auth.currentUser;
 
   const menuItems = Array.isArray(items) ? items : [];
 
-  const [favourites, setFavourites] = useState([]);
+  useEffect(() => {
+    if (!user) {
+      setFavourites([]);
+      return;
+    }
 
-  const handleToggleFavourite = useCallback((itemId) => {
-    setFavourites((prev) => toggleFavourite(prev, itemId));
-  }, []);
+    const ref = doc(db, "favourites", user.uid);
+    return onSnapshot(ref, (snapshot) => {
+      setFavourites(snapshot.exists() ? (snapshot.data().items ?? []) : []);
+    });
+  }, [user]);
+
+  const handleToggleFavourite = useCallback(
+    async (itemId) => {
+      if (!user) return;
+
+      const next = toggleFavourite(favourites, itemId);
+      setFavourites(next);
+      await setDoc(
+        doc(db, "favourites", user.uid),
+        { items: next },
+        { merge: true },
+      );
+    },
+    [user, favourites],
+  );
 
   if (menuItems.length === 0) {
     return <p className="muted">No items on this menu yet.</p>;
