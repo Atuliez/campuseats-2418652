@@ -42,7 +42,7 @@ function LoginPage() {
   return (
     <section className="auth-page">
       <form className="card form" onSubmit={handleSubmit}>
-        <h2>Log in</h2>
+        <h2 className="section-title">Log in</h2>
 
         <label htmlFor="email">Email</label>
         <input

@@ -108,3 +108,12 @@ TODO help
 - What I kept, changed or rejected, and why: 
 + Most accepted
 + Unable to check features due to failure to seed
+
+## Week 7
+- Tool(s): Duck.ai
+- What I asked for: 
++ Help with verifying and fixing TODO's 
++ Feature
++ Errors on ordering 
+- What I kept, changed or rejected, and why: 
++ All accepted

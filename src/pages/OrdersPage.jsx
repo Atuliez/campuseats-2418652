@@ -17,7 +17,7 @@ export default function OrdersPage() {
   return (
     <section className="container">
       <div className="order-list">
-        <h1>Orders</h1>
+        <h1 className="bigger-title">Orders</h1>
         {orders.length === 0 ? (
           <p>You don’t have any orders yet.</p>
         ) : (

@@ -6,11 +6,13 @@ function MenuList({ items }) {
   const [sortBy, setSortBy] = useState("popularity");
   const { addToCart } = useCart();
 
-  if (items.length === 0) {
+  const menuItems = Array.isArray(items) ? items : [];
+
+  if (menuItems.length === 0) {
     return <p className="muted">No items on this menu yet.</p>;
   }
 
-  const sortedItems = [...items].sort((a, b) => {
+  const sortedItems = [...menuItems].sort((a, b) => {
     switch (sortBy) {
       case "price-low":
         return a.price - b.price;
@@ -31,7 +33,7 @@ function MenuList({ items }) {
         value={sortBy}
         onChange={(event) => setSortBy(event.target.value)}
       >
-        <option value="popular">Popularity: most popular</option>
+        <option value="popularity">Popularity: most popular</option>
         <option value="price-low">Price: low to high</option>
         <option value="price-high">Price: high to low</option>
       </select>

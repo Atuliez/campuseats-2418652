@@ -11,6 +11,8 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
+export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
+
 // Update: change ONE field. The other fields of the order stay as they are.
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(doc(db, "orders", orderId), { pickupTime });
@@ -28,34 +30,59 @@ export async function placeOrders(user, cart, details) {
   const byVendor = new Map();
 
   for (const line of cart) {
-    const lines = byVendor.get(line.item.vendorId) ?? [];
-    byVendor.set(line.item.vendorId, [...lines, line]);
+    if (!line.vendorId) {
+      throw new Error(`Cart item "${line.name}" is missing its vendorId.`);
+    }
+
+    const vendorLines = byVendor.get(line.vendorId) ?? [];
+    vendorLines.push(line);
+    byVendor.set(line.vendorId, vendorLines);
   }
 
   const batch = writeBatch(db);
 
   for (const [vendorId, lines] of byVendor) {
-    const ref = doc(collection(db, "orders")); // new document, auto id
+    const firstLine = lines[0];
+    const ref = doc(collection(db, "orders"));
+
     batch.set(ref, {
       studentUid: user.uid,
       studentName: details.name,
       mahallah: details.mahallah,
       pickupTime: details.pickupTime,
       vendorId,
-      vendorName: lines[0].item.vendorName,
-      items: lines.map(({ item, qty }) => ({
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        qty,
+      vendorName: firstLine.vendorName,
+      vendorOwnerUid: firstLine.vendorOwnerUid ?? null,
+      items: lines.map((line) => ({
+        itemId: line.id,
+        name: line.name,
+        price: line.price,
+        qty: line.qty,
       })),
-      total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
+      total: lines.reduce(
+        (sum, line) => sum + Number(line.price) * Number(line.qty),
+        0,
+      ),
       status: "Received",
       createdAt: serverTimestamp(),
     });
   }
 
   await batch.commit();
+}
+
+const batch = writeBatch(db);
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", ownerUid),
+  );
+  return onSnapshot(
+    q,
+    (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    onError,
+  );
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
@@ -78,3 +105,6 @@ export function subscribeToMyOrders(uid, onData, onError) {
     onError,
   );
 }
+
+export const updateOrderStatus = (orderId, status) =>
+  updateDoc(doc(db, "orders", orderId), { status });

@@ -9,24 +9,24 @@ function VendorCard({ vendor, isSelected, onSelect }) {
   // };
 
   return (
-    <button
-      type="button"
-      className={isSelected ? "card vendor-card selected" : "card vendor-card"}
+    <Link
+      to={`/vendor/${vendor.id}`}
+      className={`card vendor-card${isSelected ? " selected" : ""}`}
       onClick={() => onSelect(vendor.id)}
     >
       <div className="thumb" aria-hidden="true">
         {vendor.name.charAt(0)}
       </div>
+
       <div>
-        <Link to={`/vendor/${vendor.id}`}>
-          <h2>{vendor.name}</h2>
-        </Link>
+        <h2 className="vendor-title">{vendor.name}</h2>
         <p className="muted">{vendor.location}</p>
-          <span className={vendor.isOpen ? "status open" : "status closed"}>
-            {vendor.isOpen ? "Open now" : "Closed"}
-          </span>
+
+        <span className={vendor.isOpen ? "status open" : "status closed"}>
+          {vendor.isOpen ? "Open now" : "Closed"}
+        </span>
       </div>
-    </button>
+    </Link>
   );
 }
 

@@ -22,14 +22,21 @@ function VendorPage() {
     );
 
   // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }));
+  const items = menu.map((item) => ({
+    ...item,
+    vendorId: vendor.id,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }));
 
   return (
-    <section>
+    <section className="container">
       <p>
-        <Link to="/">← All vendors</Link>
+        <Link to="/" className="btn btn-small back-button">
+          ← All vendors
+        </Link>
       </p>
-      <h2 className="section-title">{vendor.name}</h2>
+      <h1 className="section-title">{vendor.name}</h1>
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>

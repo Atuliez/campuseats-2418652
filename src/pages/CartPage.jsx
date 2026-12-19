@@ -14,9 +14,11 @@ function CartPage({}) {
 
   if (cart.length === 0) {
     return (
-      <p className="muted">
-        Your cart is empty. Pick something from the menu first.
-      </p>
+      <section className="container">
+        <p className="muted">
+          Your cart is empty. Pick something from the menu first.
+        </p>
+      </section>
     );
   }
 
@@ -37,7 +39,7 @@ function CartPage({}) {
 
   return (
     <section className="cart-page">
-      <h1>Your cart</h1>
+      <h1 className="bigger-title">Your cart</h1>
 
       <div className="cart-layout">
         <div className="card">

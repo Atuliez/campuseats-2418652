@@ -19,3 +19,6 @@
 
 # Week 5
 - I don't think feature week5 is working correctly unless I misunderstood what it wants
+
+# Week 6
+- Faced seeding failure and was fixed after adjusting in firestore rules
