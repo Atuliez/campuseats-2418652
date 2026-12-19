@@ -71,7 +71,7 @@ body {
 }
 .bigger-title {
   color: var(--green);
-  font-size: 2.0rem;
+  font-size: 2rem;
   margin: 1.5rem 0 0.75rem;
 }
 .grid {
@@ -677,6 +677,17 @@ a.card:hover {
   height: 140px;
   object-fit: cover;
 }
+.menu-card {
+  position: relative;
+}
+
+.favourite-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1;
+}
+
 .back-button {
   display: inline-block;
   width: auto;

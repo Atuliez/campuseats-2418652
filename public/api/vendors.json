@@ -45,7 +45,8 @@
         "category": "Food",
         "available": true,
         "popular": true,
-        "popularity": 8
+        "popularity": 8,
+        "photoUrl" : "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fmedia.tenor.com%2FkzRU8jJn2GUAAAAd%2Froti-canai-pusing.gif&f=1&nofb=1&ipt=cdccf25633e0002dbb43e2d7eb55467d14ac1f12140035ec95a2044053f28d16&ipo=images"
       },
       {
         "id": "2418652-yn4",
@@ -65,7 +66,8 @@
         "category": "Drinks",
         "available": false,
         "popular": false,
-        "popularity": 5
+        "popularity": 5,
+        "photoUrl" : "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse3.mm.bing.net%2Fth%2Fid%2FOIP.7lm2SucJtu2XV-HHNN-yNQAAAA%3Fr%3D0%26pid%3DApi&f=1&ipt=4e4631ab27f935b830109877d7594bcf06c239b632a28e768c9b8a43b1312794&ipo=images"
       },
       {
         "id": "2418652-yn6",
@@ -75,7 +77,8 @@
         "category": "Drinks",
         "available": true,
         "popular": true,
-        "popularity": 7
+        "popularity": 7,
+        "photoUrl" : "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fcdn.wikioasis.org%2Fitalianbrainrotwiki%2Fthumb%2F8%2F84%2FLime_Tiger.webp%2F900px-Lime_Tiger.webp.png&f=1&nofb=1&ipt=070ddae573220cef98327560178314dc3cc1d2e2b17afcd8b88aa8e31902797a&ipo=images"
       },
       {
         "id": "2418652-yn7",
@@ -105,7 +108,8 @@
         "category": "Kuih",
         "available": true,
         "popular": true,
-        "popularity": 7
+        "popularity": 7,
+        "photoUrl" : "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fdown-my.img.susercontent.com%2Ffile%2F398d23625c78b6c1f070f5ac481465e6&f=1&nofb=1&ipt=606a99ff907c47d3935ed2108b5b55b655c57b8e738c2dc67a4adde49176752a&ipo=images"
       }
     ]
   },

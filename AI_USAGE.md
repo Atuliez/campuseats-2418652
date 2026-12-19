@@ -117,3 +117,11 @@ TODO help
 + Errors on ordering 
 - What I kept, changed or rejected, and why: 
 + All accepted
+
+## Week 8
+- Tool(s): Duck.ai
+- What I asked for: 
++ Help with verifying and fixing TODO's 
++ Feature
+- What I kept, changed or rejected, and why: 
++ All accepted

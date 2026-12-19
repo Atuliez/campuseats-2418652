@@ -1,6 +1,7 @@
 import { memo } from "react";
+import { toggleFavourite } from "../features.js";
 
-function MenuItemCard({ item, onAdd }) {
+function MenuItemCard({ item, onAdd, isFavourite, onToggleFavourite }) {
   // const item = {
   //   name: "Nasi Goreng",
   //   desccription: "Rice, Spices, Vegetables, Egg",
@@ -9,13 +10,27 @@ function MenuItemCard({ item, onAdd }) {
 
   return (
     <article className="card menu-card">
-      {item.photoUrl ? (
-        <img className="photo" src={item.photoUrl} alt={item.name} />
-      ) : (
-        <div className="thumb" aria-hidden="true">
-          {item.name.charAt(0) ?? ""}
-        </div>
-      )}
+      <div className="menu-card-media">
+        {item.photoUrl ? (
+          <img className="photo" src={item.photoUrl} alt={item.name} />
+        ) : (
+          <div className="thumb" aria-hidden="true">
+            {item.name.charAt(0)}
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="favourite-btn"
+          aria-label={
+            isFavourite ? "Remove from favourites" : "Add to favourites"
+          }
+          aria-pressed={isFavourite}
+          onClick={() => onToggleFavourite(item.id)}
+        >
+          {isFavourite ? "♥" : "♡"}
+        </button>
+      </div>
 
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
