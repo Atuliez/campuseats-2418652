@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 function MenuItemCard({ item, onAdd }) {
   // const item = {
   //   name: "Nasi Goreng",
@@ -29,5 +31,4 @@ function MenuItemCard({ item, onAdd }) {
     </article>
   );
 }
-
-export default MenuItemCard;
+export default memo(MenuItemCard);

@@ -19,6 +19,7 @@ import BecomeVendorPage from "./pages/BecomeVendorPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
+import { lazy } from "react";
 
 function App() {
   const [vendors, setVendors] = useState([]);
@@ -29,6 +30,9 @@ function App() {
   const [cart, setCart] = useState([]); // lines of { item, qty }
   const [view, setView] = useState("menu"); // 'menu' | 'cart' | 'done'
   const [lastOrder, setLastOrder] = useState(null);
+  const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+  const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+  const SeedPage = lazy(() => import("./pages/SeedPage.jsx"));
 
   // Runs after the first render, and again whenever reloadKey changes
   useEffect(() => {
